@@ -1,0 +1,783 @@
+/* Barlow and Barlow Condensed (SIL Open Font License 1.1, assets/fonts/OFL.txt), served from this site:
+   no request to a font service, so visitors' addresses are not shared with one. */
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(../fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(../fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(../fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(../fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+
+/* Tokens: the "golden note" palette for text and surfaces (Oxblood primary field, Ivory paper and type,
+   Gold Leaf accents, Espresso deep text, Warm Gray secondary text) and a six-step blue scale for prices only.
+   Contrast checked to WCAG AA: warm gray (3.5:1) and gold leaf (2.2:1) are too light for small text on
+   ivory, so text uses a deeper warm gray (--muted) and a deeper gold (--gold-ink); gold leaf itself is for
+   accents, frames and fills, text on oxblood (5.7:1), and carries espresso type (6.5:1). */
+:root{
+  --oxblood:#521825;--ivory:#F6F1E7;--gold:#C9A227;--espresso:#2B2118;--warmgray:#8A7F72;
+  --ink:var(--espresso);--cream:var(--ivory);--soft:#ECE4D4;--taupe:var(--warmgray); /* names used across the CSS */
+  --sign:var(--oxblood); /* primary actions, the selected state, group labels */
+  --sign-ink:#3E111B;    /* primary action, hovered */
+  --on-sign:var(--ivory);
+  --gold-ink:#735B12;    /* gold as text, underline or focus ring on ivory (5.8:1) */
+  --focus:var(--gold-ink);
+  --caution:var(--gold); /* the stale-data warning: espresso on gold (6.5:1) */
+  --band:var(--oxblood);--band-text:var(--ivory);--band-muted:#E8DCCB;
+  /* Light theme (default): ivory paper */
+  --bg:var(--ivory);--text:var(--espresso);--panel:var(--soft);--line:#D9CFBE;--muted:#655B51;--hover:#F0E9DC;
+  --label:#FFFCF5;--legend:rgba(255,252,245,.95);--glass:rgba(255,252,245,.6);--map-bg:var(--soft);--disabled:#A59A8C;--ok:#1C6B3A;--bad:#9A3B00;
+  --tiles:grayscale(.85) contrast(.95) brightness(1.04) sepia(.08);
+  --b1:#EFF3FF;--b2:#C6DBEF;--b3:#9ECAE1;--b4:#6BAED6;--b5:#2171B5;--b6:#084594; /* prices: blue, lowest to highest */
+  color-scheme:light;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  font:400 16px/1.5 var(--body);color:var(--text);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+/* Dark theme: espresso paper, ivory type, gold-leaf actions, the oxblood header. The price scale stays. */
+:root[data-theme="dark"]{
+  --sign:var(--gold);--sign-ink:#D9B547;--on-sign:var(--espresso);--gold-ink:var(--gold);--focus:var(--gold);
+  --band:var(--oxblood);--band-muted:#E8DCCB;
+  --bg:#1E1712;--text:var(--ivory);--panel:#2A211A;--line:#43372C;--muted:#B3A898;--hover:#251D17;
+  --label:#2A211A;--legend:rgba(42,33,26,.94);--glass:rgba(42,33,26,.64);--map-bg:#221A14;--disabled:#62574C;--ok:#7FD39B;--bad:#FFB27A;
+
+  --tiles:invert(1) hue-rotate(180deg) grayscale(.8) brightness(.82) contrast(.9);
+  color-scheme:dark;
+}
+:root[data-theme="dark"] a{color:var(--text)}
+:root[data-theme="dark"] .band p,:root[data-theme="dark"] .big .cap{color:var(--band-muted)}
+:root[data-theme="dark"] .leaflet-popup-content-wrapper,:root[data-theme="dark"] .leaflet-popup-tip{background:var(--panel);color:var(--text)}
+:root[data-theme="dark"] .leaflet-bar a,:root[data-theme="dark"] .leaflet-control-attribution{background:var(--panel);color:var(--text)!important;border-color:var(--line)}
+:root[data-theme="dark"] .leaflet-control-attribution a{color:var(--gold-ink)}
+:root[data-theme="dark"] .field input:focus,:root[data-theme="dark"] .field select:focus{box-shadow:0 0 0 3px rgba(210,168,81,.35)}
+.topBtns{position:absolute;z-index:2;top:22px;inset-inline-end:26px;display:flex;gap:8px;align-items:center}
+/* Language switch: both languages always visible, the current one filled white like a road-sign panel. */
+.langSw{display:inline-flex;border:2px solid rgba(247,242,233,.85);border-radius:999px;overflow:hidden}
+.langSw button{border:0;background:transparent;color:var(--band-text);padding:6px 12px;font:600 16px/1 var(--body);cursor:pointer}
+.langSw button:hover{background:rgba(247,242,233,.14)}
+.langSw button[aria-pressed="true"]{background:var(--cream);color:var(--ink);cursor:default}
+.langSw button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.theme{display:inline-flex;align-items:center;gap:7px;border:2px solid rgba(247,242,233,.85);background:transparent;color:var(--band-text);border-radius:999px;padding:6px 12px 6px 9px;font:600 16px/1 var(--cond);cursor:pointer}
+.theme:hover{background:rgba(247,242,233,.14)}
+.theme svg{width:16px;height:16px}
+*{box-sizing:border-box}body{margin:0}
+[hidden]{display:none!important}
+a{color:var(--text);text-decoration-color:var(--gold);text-underline-offset:3px;text-decoration-thickness:1.5px}a:hover{text-decoration-thickness:2.5px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+
+/* Band: the sign */
+.band{background:var(--band);color:var(--band-text);position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;inset:10px;border:2px solid var(--gold);border-radius:10px;pointer-events:none}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;padding-top:40px;padding-bottom:34px}
+.band h1{font:700 clamp(44px,6.4vw,92px)/.9 var(--cond);letter-spacing:-.01em;margin:0}
+.band h1 .ch{display:inline-block}
+.band p{margin:14px 0 0;max-width:46ch;font-size:17px;color:var(--band-muted)}
+.band p b{color:var(--gold);font-weight:600}
+.big{text-align:end}
+.big .num{font:700 clamp(52px,7.2vw,104px)/1 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;align-items:flex-end}
+.big .cap{display:block;margin-top:8px;font-size:15px;color:var(--band-muted)}
+/* Counter (React Bits port): each digit is a rolling column */
+.odo{display:inline-flex;align-items:flex-start;overflow:hidden;height:1em;line-height:1}
+.odo .col{display:block;height:1em;overflow:hidden}
+.odo .strip{display:flex;flex-direction:column;will-change:transform}
+.odo .strip span,.odo .fix{display:block;height:1em;line-height:1}
+.cur{margin-inline-end:.2em;font-weight:600}
+
+/* Filters: one home picker and a rent range, on one row (wrapping on the narrowest phones). */
+.controls{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+.controls .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding-top:14px;padding-bottom:14px}
+.controls .f-home{flex:1 1 170px;min-width:0}.controls .f-home select{width:100%}
+/* Rent range: one label over two boxes (Min – Max). */
+.controls .f-range{flex:0 1 240px;min-width:0}
+.f-range .pair{display:flex;align-items:center;gap:6px}.f-range .pair input{width:100%;min-width:0;flex:1 1 0}
+.f-range .pair span{color:var(--muted)}
+/* Budget mode: what the range leaves on the map, on its own row under the filters. */
+.budgetNote{flex:1 0 100%;margin:0;font-size:13px;color:var(--muted)}.budgetNote b{color:var(--text)}.budgetNote[hidden]{display:none}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;font-size:15px;min-width:0;color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--gold-ink);outline:none;box-shadow:0 0 0 3px rgba(185,138,47,.35)}
+
+/* Warning sign */
+.stale{display:none;margin:0 0 16px;background:var(--caution);color:var(--ink);border-radius:10px;padding:14px 16px;padding-inline-start:56px;position:relative;max-width:900px;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 5px var(--caution)}
+.stale.on{display:block}
+.stale::before{content:"";position:absolute;inset-inline-start:16px;top:14px;width:26px;height:26px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.stale::after{content:"!";position:absolute;inset-inline-start:16px;top:20px;width:26px;text-align:center;color:var(--caution);font:700 16px/1 var(--cond)}
+.stale b{font-weight:600}
+.stale .x{position:absolute;inset-inline-end:10px;top:8px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:4px 6px}
+
+/* Map */
+.mapWrap{position:relative;height:72vh;height:72svh;min-height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#map{position:absolute;inset:0;background:var(--map-bg)}
+.leaflet-tile-pane{filter:var(--tiles)}
+.glBase .leaflet-tile-pane{filter:none} /* the vector map has its own dark style; the filter is only for the OpenStreetMap fallback */
+/* Area breakdown: Google links and photos taken nearby (atlas.js loadPhotos). */
+.leaflet-popup-content a{color:var(--text)}
+.leaflet-popup.side .leaflet-popup-tip-container{display:none} /* an area's card beside the area: no tip */ /* the page's links (espresso, gold-leaf underline), not Leaflet's blue */
+.leaflet-popup-content .see{margin:8px 0 4px;font-size:13px}
+.leaflet-popup-content .see .sep{margin:0 6px;color:var(--muted)}
+.pics.loading{min-height:70px;background:linear-gradient(90deg,var(--panel),var(--bg),var(--panel));border-radius:6px;margin:4px 0}
+.pics .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0 2px}
+.pics .strip a{display:block;color:var(--muted);text-decoration:none;min-width:0}
+.pics .strip img{display:block;width:100%;height:58px;object-fit:cover;border-radius:4px;background:var(--panel)}
+.pics .strip span{display:block;font-size:10px;line-height:1.2;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pics small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.legend{position:absolute;z-index:500;left:12px;bottom:12px;background:var(--legend);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.legend .t{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:0;margin-bottom:5px;font-weight:600;font-size:13px;color:var(--text);cursor:pointer;text-align:start}
+.legend .t .u{font-weight:400;color:var(--muted)}
+.legend .t .chev{margin-inline-start:auto;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
+.legend.folded .t .chev{transform:rotate(-135deg);margin-top:3px}
+.legend.folded .note{display:none}
+.legend .ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums;gap:2px}
+.legend .ticks span{flex:1 1 0;text-align:center;min-width:0}.legend .ticks span:first-child{text-align:start}.legend .ticks span:last-child{text-align:end}
+.legend .ramp{display:flex;gap:2px}
+.legend .ramp i{display:block;width:44px;height:8px;box-shadow:inset 0 0 0 1px rgba(43,33,24,.18)} /* outlined: the lowest step is almost paper-white */
+.legend .ramp i:first-child{border-radius:4px 0 0 4px}.legend .ramp i:last-child{border-radius:0 4px 4px 0}
+.leaflet-control-zoom a{color:var(--text)!important}
+.leaflet-popup-content-wrapper{border-radius:10px}
+.leaflet-popup-content{font:400 13px/1.45 var(--body);color:var(--text);min-width:240px;margin:12px 14px}
+.leaflet-popup-content .t{font:700 22px/1 var(--cond);display:block;margin-bottom:4px}
+.leaflet-popup-content table{border-collapse:collapse;margin-top:6px;width:100%}
+.leaflet-popup-content td,.leaflet-popup-content th{padding:2px 0;padding-inline-end:8px;font-size:12px;text-align:start;border:0}
+.leaflet-popup-content th{color:var(--muted);font-weight:500;position:static;background:none}
+.leaflet-popup-content small{color:var(--muted)}
+/* Rent labels on the map */
+.rl-wrap{background:none;border:0}
+.leader{stroke:var(--text);stroke-opacity:.55;fill:var(--label);fill-opacity:1}
+.rl{position:absolute;transform:translate(-50%,-50%);color:var(--text);border-radius:8px;padding:4px 8px 4px 7px;white-space:nowrap;cursor:pointer;text-align:start;
+  /* The price shows in the card's frame, not on the figure (the owner's choice, 20 Nov): a thick border in the area's
+     key colour and a light tint of it, with a thin dark hairline outside so the palest blue still shows on a light map. */
+  border:3.5px solid var(--c,var(--b3));
+  /* See-through (the owner's choice, 24 Nov): the card is half transparent with a light blur, so the map shows behind it;
+     full strength when hovered or focused. */
+  --cardA:50%;background:color-mix(in srgb,color-mix(in srgb,var(--c,var(--b3)) 17%,var(--label)) var(--cardA),transparent);
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+  box-shadow:0 0 0 1px rgba(20,20,20,.28),0 2px 6px rgba(20,20,20,.18)}
+/* The figure stays plain: espresso type on the light card, easy to read whatever the price colour. */
+.rl b{display:inline-block;font:700 18px/1 var(--cond);font-variant-numeric:tabular-nums;color:var(--espresso);padding:1px 0 0}
+.rl small{padding-inline-start:0}
+.rl small{display:block;font-size:11px;line-height:1.25;color:var(--muted)} /* names are shortened in atlas.js (labelName), not cut here */
+.rl:hover,.rl:focus-visible,.rl.focus,:root[data-theme="dark"] .rl:hover,:root[data-theme="dark"] .rl:focus-visible,:root[data-theme="dark"] .rl.focus{--cardA:100%}
+.rl:hover,.rl:focus-visible{z-index:1000;box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(20,20,20,.25)}
+/* Dark mode: price labels stay light ivory cards, so each badge shows exactly its key colour against the dark
+   map, but smaller and softer (a thin edge, no gold stack) so they don't glare. Same contrast as light mode. */
+:root[data-theme="dark"] .rl{--label:#F3EDE2;--text:var(--espresso);--muted:#5E544A;padding:3px 7px 3px 6px;--cardA:72%; /* dark map: a little more solid, so dark type keeps its contrast */
+  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .rl b{font-size:16px}
+:root[data-theme="dark"] .rl small{font-size:10.5px}
+:root[data-theme="dark"] .rl.grp{box-shadow:0 0 0 1px rgba(0,0,0,.55),3px 3px 0 1px #F3EDE2,3px 3px 0 3.5px var(--c,var(--b3)),0 1px 4px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .leader{fill:#FFFCF5;stroke:var(--ivory)}
+/* Group labels follow the price key like single ones; a gold stacked-card outline and "+N" in the name mark several areas. */
+.rl.grp{box-shadow:0 0 0 1px rgba(20,20,20,.28),4px 4px 0 1px var(--label),4px 4px 0 4px var(--c,var(--b3)),0 3px 9px rgba(20,20,20,.22)} /* a stack of cards in the same price colour: several areas */
+
+/* Facts under the map */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:22px 0 0;border-top:3px solid var(--text)}
+.fresh{margin:8px 0 0;font-size:13px;color:var(--muted)}
+/* The three figures line up: each column shares the row tracks (label, figure, caption). */
+.facts{grid-template-rows:auto auto auto}
+.facts div{padding:12px 16px 4px 0;display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}
+.facts dt{align-self:end}.facts dd{display:contents}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{margin:2px 0 0;font:700 30px/1.05 var(--cond);font-variant-numeric:tabular-nums}
+.facts dd small{display:block;font:400 13px/1.4 var(--body);color:var(--muted);margin-top:3px}
+
+/* Table */
+.tableHead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:44px 0 12px}
+h2{font:700 34px/1 var(--cond);margin:0}
+.tableHead p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.tableTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tblFind input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;font-size:14px;width:12em;max-width:100%;color:var(--text)}
+.tblFind input:focus{border-color:var(--gold-ink);outline:none;box-shadow:0 0 0 3px rgba(185,138,47,.35)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{border:2px solid var(--sign);background:var(--bg);color:var(--sign);border-radius:8px;padding:8px 14px;font:600 17px/1 var(--cond);cursor:pointer}
+.btn:hover{background:var(--sign);color:var(--on-sign)}
+.tableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;max-height:560px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--panel)}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:13px;color:var(--text);z-index:1}
+td.r,th.r{text-align:end}
+/* The area name wraps, with its DMT area as a small second line, so the figures stay in view; numbers never wrap. */
+td.w{white-space:normal;min-width:11ch;max-width:24ch}
+th{white-space:normal;vertical-align:bottom;min-width:7ch}
+td.u{white-space:normal;min-width:10ch}
+.tableWrap th,.tableWrap td{padding-inline:8px}
+td.w small,th small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+.chart{display:block;overflow:visible}.chart text{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:var(--hover)}
+.muted{color:var(--muted)}
+
+/* About */
+.about{margin:56px 0 0;padding:40px 0 64px;background:var(--panel)}
+.about .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.about h3{font:700 24px/1.1 var(--cond);margin:0 0 10px}
+.about p,.about li{font-size:15px;max-width:60ch}
+.about ul{padding-inline-start:18px;margin:0}
+.about li{margin-bottom:6px}
+.status-ok{color:var(--ok);font-weight:600}.status-bad{color:var(--bad);font-weight:600}
+details summary{cursor:pointer;font-weight:600}
+code{font-size:13px;background:var(--bg);padding:1px 5px;border-radius:4px}
+footer{font-size:13px;color:var(--muted);padding:18px 0 40px}
+
+/* Phone: map first */
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  .band::after{inset:6px}
+  .topBtns{top:14px;inset-inline-end:16px}.langSw button{font-size:15px;padding:5px 10px}
+  .theme{font-size:15px;padding:5px 10px 5px 8px}
+  /* Phone: keep the sign compact so the map starts high on the first screen. */
+  .band .wrap{grid-template-columns:1fr;gap:8px;padding-top:50px;padding-bottom:16px}
+  .band h1{font-size:clamp(34px,10vw,44px)}
+  .band p{display:none} /* phones: the title and the figure only, so the map starts higher; "About the data" says the rest */
+  .big .num{font-size:46px}
+  .big .cap{font-size:13px;margin-top:4px}
+  .stale{padding:10px 36px;padding-inline-start:46px;font-size:14px;margin-bottom:10px}
+  .stale::before{inset-inline-start:12px;top:10px;width:22px;height:22px}.stale::after{inset-inline-start:12px;top:15px;width:22px;font-size:14px}
+  .stale .more{display:none}
+  .big{text-align:start}
+  .controls .wrap{padding-top:8px;padding-bottom:8px;gap:6px 8px}
+  .controls .field{font-size:11.5px;gap:2px}.controls .field input,.controls .field select{padding:7px 9px;font-size:14px}
+  .controls .f-home{flex:1 1 140px}.controls .f-range{flex:1 1 150px} /* home and rent range on one row */
+  .legend{font-size:11px}.legend .t{font-size:12px;margin-bottom:3px}
+  .controls{position:static;z-index:auto}
+  .mapWrap{height:62svh;min-height:340px}
+  .legend{left:8px;bottom:8px;padding:6px 8px}.legend .ramp i{width:26px}
+  .facts dd{font-size:24px}
+  .about .wrap{grid-template-columns:1fr;gap:28px}
+  .tableHead{margin-top:32px}
+}
+/* Layout. Narrower than 1100px: one column, in this order (the map right after the filters).
+   1100px and wider: two panes, everything else scrolls on the left, the map fills the window height on the right. */
+.layout{display:flex;flex-direction:column}
+.pane{display:contents}
+.pane>.band{order:1}.pane>#companion{order:2}.pane>.controls{order:3}.pane>.staleWrap{order:4}.mapPane{order:5}.pane>main{order:6}
+.staleWrap .stale{margin-top:16px}
+.mapPane{padding-top:12px}
+@media (min-width:1100px){
+  .layout{display:grid;grid-template-columns:minmax(440px,34vw) minmax(0,1fr);align-items:start}
+  .pane{display:block;min-width:0}
+  .pane .wrap{max-width:none;padding-left:24px;padding-right:24px}
+  /* The table in the side pane: a little smaller so all six columns fit from 1,100 px. */
+  .pane td{font-size:12px}.pane th{font-size:11.5px}.pane .tableWrap th,.pane .tableWrap td{padding-inline:6px}
+  .pane .tableWrap{margin-inline:-8px}.pane td.w{min-width:9ch}.pane td.u{min-width:8ch}
+  .band .wrap{grid-template-columns:1fr;gap:14px;padding-top:58px;padding-bottom:24px}
+  .band h1{font-size:48px}
+  .big{text-align:start}
+  .big .num{font-size:58px}
+  .controls .wrap{gap:12px}
+  .about .wrap{grid-template-columns:1fr;gap:28px}
+  /* Compact left pane: big and bold, but the title, rent check and filters fit the first screen. */
+  .band::after{inset:6px}
+  .band .wrap{gap:6px;padding-top:18px;padding-bottom:16px}
+  .band h1{font-size:38px;padding-inline-end:150px}
+  .band p{font-size:13.5px;line-height:1.4;margin-top:6px;max-width:none}
+  .big .num{font-size:46px}
+  .big .cap{font-size:12.5px;margin-top:2px}
+  .topBtns{top:14px;inset-inline-end:16px}.langSw button{font-size:14px;padding:5px 9px}
+  .theme{font-size:14px;padding:4px 10px 4px 8px}
+  .controls .wrap{padding-top:10px;padding-bottom:10px;gap:8px}
+  .pane .field{font-size:12px;gap:3px}
+  .pane .field input,.pane .field select{padding:7px 10px;font-size:14px}
+  .staleWrap .stale{margin-top:10px}
+  .facts{margin-top:12px}.facts div{padding:8px 12px 2px 0}.facts dd{font-size:24px}
+  .tableHead{margin:24px 0 8px}
+  .tableHead h2{font-size:26px}
+  .about{margin-top:28px;padding:24px 0 32px}
+  /* Tighter still: header in less height, filters in two rows, smaller table rows. */
+  .band .wrap{gap:4px;padding-top:14px;padding-bottom:12px}
+  .band h1{font-size:34px}
+  .band p{font-size:13px;line-height:1.35;margin-top:4px}
+  .big .num{font-size:42px}
+  .big .cap{font-size:12px;margin-top:0}
+  .topBtns{top:12px}
+  .controls .wrap{padding-top:8px;padding-bottom:10px;gap:6px 10px;align-items:center}
+  .pane .field{font-size:11.5px;gap:2px}
+  .pane .field input,.pane .field select{padding:6px 9px;font-size:13.5px}
+  .facts{margin-top:10px;border-top-width:2px}.facts div{padding:6px 10px 0 0}.facts dt{font-size:12px}.facts dd{font-size:21px}
+  .facts dd small{font-size:11.5px;margin-top:1px}
+  .tableHead{margin:18px 0 6px}.tableHead h2{font-size:23px}.tableHead p{font-size:12.5px;margin-top:2px}
+  .tableHead .btn{padding:5px 10px;font-size:14px}
+  th,td{padding:7px 10px;font-size:13px}th{font-size:12px}
+  .about{margin-top:20px;padding:18px 0 24px}.about .wrap{gap:18px}.about h3{font-size:20px;margin-bottom:6px}
+  .about p,.about li{font-size:13.5px;line-height:1.45}.about li{margin-bottom:4px}
+  .mapPane{position:sticky;top:0;height:100vh;height:100svh;padding:0}
+  .mapPane .wrap{max-width:none;padding:0;height:100%}
+  .mapPane .mapWrap{height:100%;min-height:0;border-radius:0;border:0;border-inline-start:1px solid var(--line)}
+}
+/* Zoom controls: larger targets, plus "All Abu Dhabi" to get back to the whole city. */
+.leaflet-control-zoom a,.leaflet-bar a.fit{width:40px!important;height:40px!important;line-height:40px!important;font-size:22px!important}
+.leaflet-bar a.fit{font:600 13px/40px var(--body)!important;width:auto!important;padding:0 10px;white-space:nowrap}
+/* +, − and All Abu Dhabi share one bar, each button as wide as the bar. */
+.leaflet-control-zoom{display:flex;flex-direction:column}.leaflet-control-zoom a{width:auto!important;min-width:40px}
+.leaflet-control-zoom a.fit{border-bottom:0;border-top:1px solid #ccc}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Arabic (i18n.js): the page reads right to left; the logical properties above mirror it. The map
+   stays a left-to-right picture of the world, with its legend and breakdowns in Arabic. Barlow has
+   no Arabic letters, so they come from the device's Arabic font; numbers stay in Barlow. */
+:root[lang="ar"]{--body:"Barlow",system-ui,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif;
+  --cond:"Barlow Condensed","Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,sans-serif}
+:root[lang="ar"] *{letter-spacing:0!important}
+[dir="rtl"] .mapWrap{direction:ltr}
+[dir="rtl"] .legend,[dir="rtl"] .leaflet-popup-content{direction:rtl;text-align:right}
+[dir="rtl"] .big .num{direction:ltr}
+@media (min-width:1100px){:root[lang="ar"] .band h1{font-size:34px;padding-inline-end:160px}}
+
+/* Phones and fold phones: the area breakdown as a bottom sheet (atlas.js). The Leaflet pop-up stays
+   open but hidden; its content lives in the sheet. Up to 640 px wide, centred on fold inner screens. */
+.areaSheet{position:fixed;z-index:1200;inset-inline:0;bottom:0;margin-inline:auto;width:min(100%,640px);max-height:min(60vh,60svh);overflow:auto;
+  overscroll-behavior:contain;background:var(--bg);color:var(--text);border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.28);
+  padding:6px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .22s ease-out}
+.areaSheet[hidden]{display:none}
+.areaSheet:focus{outline:none}
+.areaSheet .grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 6px}
+.areaSheet .sheetX{position:absolute;top:6px;inset-inline-end:8px;width:40px;height:40px;border:0;border-radius:50%;background:var(--panel);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.areaSheet .body{margin:0;font-size:15px;line-height:1.45;width:auto!important}
+.areaSheet .body .t{display:block;font:700 24px/1.15 var(--cond);margin:2px 48px 6px 0;margin-inline-end:48px;margin-inline-start:0}
+.areaSheet .body table{width:100%}
+.areaSheet .body td,.areaSheet .body th{font-size:13.5px;padding:4px 0;padding-inline-end:10px}
+.areaSheet .see{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.areaSheet .see .sep{display:none}
+.areaSheet .see a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--gold);border-radius:999px;font:600 14px/1 var(--body);text-decoration:none;color:var(--text)}
+.areaSheet .pics{margin-top:6px}
+.areaSheet .pics .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:6px -16px 4px;padding:0 16px;scroll-padding-inline:16px;scrollbar-width:none}
+.areaSheet .pics .strip::-webkit-scrollbar{display:none}
+.areaSheet .pics .strip a{flex:0 0 72%;max-width:300px;scroll-snap-align:start}
+.areaSheet .pics .strip img{height:170px;border-radius:10px}
+.areaSheet .pics .strip span{font-size:11.5px;margin-top:4px}
+.areaSheet .pics.loading{min-height:180px}
+.areaSheet .ck-popact .btn{width:100%;padding:12px;font-size:18px}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@media (max-width:860px){
+  .leaflet-popup{display:none}
+  /* Smaller map buttons on narrow screens, so the map stays visible. */
+  .leaflet-control-zoom a,.leaflet-bar a.fit{width:36px!important;height:36px!important;line-height:36px!important;font-size:20px!important}
+  .leaflet-bar a.fit{font-size:12px!important;width:auto!important}
+}
+@media (max-width:400px){
+  .leaflet-control-zoom a,.leaflet-bar a.fit{width:32px!important;height:32px!important;line-height:32px!important;font-size:18px!important}
+  .leaflet-bar a.fit{font-size:11px!important;padding:0 7px}
+  .leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers{border-width:1px}
+  .band h1{font-size:30px}
+  .areaSheet{padding-inline:12px}
+  .areaSheet .pics .strip{margin-inline:-12px;padding-inline:12px;scroll-padding-inline:12px}
+  .areaSheet .pics .strip a{flex-basis:80%}
+  .areaSheet .pics .strip img{height:150px}
+}
+/* Photo viewer (all screens). */
+.viewer{position:fixed;inset:0;z-index:1300;background:rgba(30,23,18,.95);display:flex;align-items:center;justify-content:center;padding:56px 12px calc(12px + env(safe-area-inset-bottom))}
+.viewer[hidden]{display:none}
+.viewer figure{margin:0;max-width:min(100%,1000px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.viewer img{max-width:100%;max-height:calc(100svh - 190px);max-height:calc(100vh - 190px);object-fit:contain;border-radius:6px;background:#222}
+.viewer figcaption{color:var(--cream);font-size:13.5px;line-height:1.45;text-align:center;max-width:640px}
+.viewer figcaption a{color:#C9A227}
+.viewer .vCount{display:block;color:#B3A898;font-size:12px}
+.viewer button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:1;cursor:pointer}
+.viewer button:focus-visible{outline:2px solid #C9A227;outline-offset:2px}
+.viewer .vX{top:10px;inset-inline-end:10px}
+.viewer .vPrev{inset-inline-start:8px;top:50%;transform:translateY(-50%)}
+.viewer .vNext{inset-inline-end:8px;top:50%;transform:translateY(-50%)}
+.viewer button[hidden]{display:none}
+html.viewerOpen,html.viewerOpen body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.areaSheet{animation:none}}
+/* Leaflet's own surfaces in the brand's warm white. */
+.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a{background:var(--label)}
+.leaflet-bar a:hover{background:var(--hover)}
+/* The map's bar (atlas.js): rent, sale price or gross yield, then the place-names button (English and Arabic together). */
+.viewSw{display:flex;background:var(--legend);overflow:hidden;min-width:0}
+.viewSw .views{min-width:0}
+.viewSw .views{display:flex}
+.viewSw .names{border-inline-start:1px solid var(--line)!important;font-weight:700}
+.viewSw button{border:0;border-inline-end:1px solid var(--line);background:none;color:var(--text);font:600 13px/1 var(--body);padding:0 10px;height:34px;cursor:pointer}
+.viewSw .views button:last-child{border-inline-end:0}
+.viewSw button[hidden]{display:none}
+.viewSw button[aria-pressed="true"]{background:var(--sign);color:var(--on-sign)}
+.viewSw button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:400px){.viewSw button{padding:0 7px;font-size:12px;height:32px}}
+/* "Abu Dhabi Real Estate Atlas" is long: the language and theme buttons get their own row above the title
+   instead of sharing its line, at every width. */
+.band .wrap{padding-top:66px}
+.band h1{padding-inline-end:0}
+@media (max-width:860px){.band .wrap{padding-top:54px}}
+@media (min-width:1100px){.band .wrap{padding-top:52px}.band h1,:root[lang="ar"] .band h1{padding-inline-end:0}}
+/* Thin figures (fewer than 10 contracts): a dashed outline and an italic figure; same colours and contrast. */
+.rl{--cd:color-mix(in srgb,var(--c,var(--b3)) 70%,#2B2118)}
+.rl.thin{border-style:dashed} /* a thin figure (or one waiting to be confirmed): the price frame is dashed */
+.rl.thin b{font-style:italic}
+.leaflet-popup-content tr.thin td{font-style:italic;color:var(--muted)}
+.legend .thinMark{display:inline-block;width:14px;height:10px;border:1px dashed var(--muted);border-radius:2px;vertical-align:-1px;margin-inline-end:5px}
+.leaflet-popup-content .trend{margin:6px 0 2px}.leaflet-popup-content .trend small{display:block}
+.leaflet-popup-content .trend svg{display:block;max-width:100%;margin-top:2px}
+.leaflet-popup-content .trend .up{color:var(--ok)}.leaflet-popup-content .trend .down{color:var(--bad)}
+
+/* Breakdown: the picked home leads, its row highlighted; a 32 px close button. */
+.leaflet-popup-content .lead{margin:0 0 4px;font-size:14px;line-height:1.4}
+.leaflet-popup-content .allh{margin:0 0 4px;font-size:12px;line-height:1.4;color:var(--muted)}.leaflet-popup-content .allh b{font-weight:600}
+.areaSheet .body .lead{font-size:15px}.areaSheet .body .allh{font-size:13px}
+.leaflet-popup-content tr.pick td{background:var(--hover);font-weight:600}
+.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font:24px/30px var(--body);color:var(--muted)}
+/* Table on phones: only the view's own figure and contracts (the CSV has every column). */
+@media (max-width:600px){.tableWrap .opt{display:none}}
+/* Map credits: folded behind "i" on phones, one tap to read them. */
+.leaflet-bar.credits{display:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--legend);color:var(--text);font:700 italic 15px/28px Georgia,serif;cursor:pointer;padding:0}
+@media (max-width:860px){
+  .leaflet-bar.credits{display:block}
+  .leaflet-control-attribution{display:none}
+  .creditsOpen .leaflet-control-attribution{display:block;max-width:calc(100vw - 60px)}
+}
+
+/* Sortable table headers; an area's later rows in a run leave its name out (kept for screen readers). */
+th button.sort{all:unset;cursor:pointer;display:inline;font:inherit;color:inherit}
+th button.sort:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+th .arr{font-size:9px;margin-inline-start:3px;color:var(--muted)}
+tr.cont td{border-top:0}
+tbody tr:has(+ tr.cont) td{border-bottom-color:transparent}
+.about .srcH{margin:10px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}.about .srcH:first-child{margin-top:0}
+/* Near me: the visitor's position, and short notes on the map. */
+.leaflet-interactive.you{stroke:#FFFCF5;fill:var(--oxblood);fill-opacity:1}
+.leaflet-control-zoom a.near{font:600 13px/40px var(--body)!important;padding:0 10px;white-space:nowrap;border-top:1px solid #ccc}
+.mapNote{position:absolute;z-index:1100;left:50%;transform:translateX(-50%);bottom:76px;max-width:calc(100% - 32px);background:var(--espresso);color:var(--ivory);padding:8px 12px;border-radius:8px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (max-width:860px){.leaflet-control-zoom a.near{font-size:12px!important;line-height:36px!important}}
+@media (max-width:400px){.leaflet-control-zoom a.near{font-size:11px!important;line-height:32px!important;padding:0 7px}}
+/* The zoom bar is as wide as its widest button (All Abu Dhabi, Near me) at every screen size; the size rules
+   above fix only the height. */
+.leaflet-control-zoom.leaflet-bar a{width:auto!important;min-width:32px}
+/* Tablet widths (861–1,099 px, one column): the compact header, so the rent check and map start higher. */
+@media (min-width:861px) and (max-width:1099px){
+  .band .wrap{padding-top:54px;padding-bottom:20px;gap:20px}
+  .band h1{font-size:44px}
+  .band p{font-size:15px;margin-top:8px}
+  .big .num{font-size:60px}
+}
+.leaflet-popup-content .chg{font-weight:600} /* no colour: a rise is bad news for tenants and good news for owners */
+.leaflet-popup-content .jump{color:var(--bad)}.leaflet-popup-content .differ{margin:6px 0}
+
+/* Focus on one area (focusArea in atlas.js): the rest of the map is darkened by a mask with the area cut out,
+   its outline is ringed in gold leaf, and other labels step back so its own label and breakdown stand out. */
+/* Other labels keep full contrast (they stay readable and tappable); the darkened map does the isolating. */
+.focusing .leader{opacity:.4}
+.rl.focus{box-shadow:0 0 0 3px var(--gold),0 6px 18px rgba(0,0,0,.25)}
+.focusMask{transition:fill-opacity .25s}
+
+/* The map's edge tab (atlas.js setWide): an arrow that slides the side panel away on computers, a full-screen
+   toggle on narrower screens. It sits on the map's inline-start edge, halfway down, clear of the zoom bar. */
+.mapWideBtn{position:absolute;z-index:1000;top:50%;left:0;transform:translateY(-50%);width:26px;height:64px;padding:0;display:grid;place-items:center;
+  border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;background:var(--legend);color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+/* The map box is always left to right; in Arabic the side panel is on the right, so the tab moves there. */
+[dir="rtl"] .mapWideBtn{left:auto;right:0;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px}
+[dir="rtl"] .mapWideBtn .arr{transform:scaleX(-1)}[dir="rtl"] .mapWideBtn.flip .arr{transform:none}
+.mapWideBtn:hover{background:var(--panel)}
+.mapWideBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mapWideBtn svg{width:18px;height:18px}
+.mapWideBtn .arr{transition:transform .45s cubic-bezier(.65,0,.35,1)} /* the arrow turns round as the panel moves */
+.mapWideBtn .fs{display:none}
+.mapWideBtn.flip .arr{transform:scaleX(-1)}
+.mapWideBtn .fs .shut,.mapWide .mapWideBtn .fs .open{display:none}.mapWide .mapWideBtn .fs .shut{display:inline}
+/* While the map slides, part of it is past the window's edge: clip it there (keeps the sticky map working). */
+.layout{overflow-x:clip}
+@media (min-width:1100px){
+  .mapWide .layout{grid-template-columns:minmax(0,1fr)}
+  .mapWide .pane{display:none}
+  .mapWide .mapPane .mapWrap{border-inline-start:0}
+}
+/* Narrower screens: the tab is a full-screen toggle; full screen covers the page (the area sheet still opens above it). */
+@media (max-width:1099px){
+  .mapWideBtn{width:40px;height:40px;border-radius:0 8px 8px 0}[dir="rtl"] .mapWideBtn{border-radius:8px 0 0 8px}
+  .mapWideBtn .arr{display:none}.mapWideBtn .fs{display:inline}
+  .mapWide .mapWrap{position:fixed;inset:0;z-index:1100;height:auto;min-height:0;border-radius:0;border:0}
+  :root.mapWide,:root.mapWide body{overflow:hidden}
+}
+
+/* Metro and Tram (atlas.js drawTransit): the Metro button on the zoom bar is filled when on; the walk filter sits
+   next to the budget; a station's breakdown shows its lines as coloured chips and the areas within a walk. */
+.leaflet-control-zoom a.metroBtn[hidden]{display:none}
+.leaflet-control-zoom a.metroBtn.on{background:var(--oxblood)!important;color:var(--ivory)!important}
+.controls .f-walk{flex:0 1 190px;min-width:0}.controls .f-walk select{width:100%}.controls .f-walk[hidden]{display:none}
+.tstop{cursor:pointer}
+.tlines{margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.tchip::before{content:"";width:18px;height:5px;border-radius:3px;background:var(--lc)}
+.tnear{list-style:none;margin:6px 0;padding:0;font-size:13.5px}.tnear li{margin:3px 0}
+.tnote{font-size:12px;margin-top:8px}
+.budgetNote .link{font:inherit;font-weight:600}
+@media (max-width:860px){.controls .f-walk{flex:1 1 100%}}
+
+/* Compare two areas (atlas.js renderCompare): a "versus" sheet in the brand's look. A slim oxblood header with a
+   gold-leaf rule; the two areas face each other at the top (photo, name, the rent rolling up); then mirrored rows,
+   A's value | what it is | B's value, with two thin bars growing out from the centre in A's gold leaf and B's
+   oxblood. Computers: a panel over the map's right side. Phones: a sheet from the bottom. */
+.cmpPanel{position:absolute;z-index:1001;top:58px;inset-inline-end:12px;width:min(420px,46%);max-height:calc(100% - 70px);overflow:auto;overscroll-behavior:contain;
+  background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(43,33,24,.28);direction:ltr}
+[dir="rtl"] .cmpPanel{direction:rtl}
+.cmpPanel[hidden]{display:none}
+.cmpPanel:focus{outline:none}
+.cmpHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 18px;background:var(--oxblood);color:var(--ivory);border-bottom:2px solid var(--gold)}
+.cmpHead h2{margin:0;flex:1;font:700 18px/1 var(--cond);letter-spacing:.02em}
+.cmpBtn{border:1px solid rgba(246,241,231,.45);background:transparent;color:var(--ivory);border-radius:999px;width:32px;height:32px;font:600 17px/1 var(--body);cursor:pointer;transition:background .15s}
+.cmpBtn:hover{background:rgba(246,241,231,.14)}.cmpBtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.vsHero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 10px;align-items:start;padding:18px 18px 4px}
+.vsSide{min-width:0;border-top:3px solid var(--k);padding-top:10px}
+.vsSide.b{text-align:end}
+.vsMid{align-self:center;margin-top:24px;font:700 13px/1 var(--cond);color:var(--muted);letter-spacing:.04em}
+.vsSide h3{margin:0;font:700 16px/1.15 var(--cond);overflow-wrap:anywhere}
+.vsBig{margin:6px 0 0;font:700 25px/1 var(--cond);font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.vsSide.b .vsBig{display:flex;justify-content:flex-end}
+.vsSub{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.vsVerdict{margin:14px 18px 4px;font-size:14.5px;line-height:1.45}
+.vsVerdict b{font-weight:700}
+.vsSec{margin:14px 0 0;padding:12px 18px 2px;border-top:1px solid var(--line)}
+.vsSec h4{margin:0 0 4px;text-align:center;font:600 12px/1.3 var(--body);letter-spacing:.01em;color:var(--muted)}
+.vsRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:9px 0 8px;font-variant-numeric:tabular-nums}
+.vsRow+.vsRow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.vsVal{font-size:14px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.vsVal.b{text-align:end}
+.vsVal.win{color:var(--text);font-weight:700}
+.vsVal small{display:block;font-size:11px}
+.vsLbl{text-align:center;font-size:12px;color:var(--muted);max-width:14ch}
+.vsLbl .link{font:inherit;color:var(--text);font-weight:600}
+.vsLbl .link[aria-current="true"]{color:var(--oxblood)}
+:root[data-theme="dark"] .vsLbl .link[aria-current="true"]{color:var(--gold)}
+.vsBars{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;height:4px;margin-top:4px}
+.vsBars i{display:block;height:4px;border-radius:2px;width:calc(var(--w)*100%)}
+.vsBars i.a{justify-self:end;background:#C9A227;transform-origin:right center}
+.vsBars i.b{justify-self:start;background:#6E2230;transform-origin:left center}
+:root[data-theme="dark"] .vsBars i.b{background:#D99AA5}
+[dir="rtl"] .vsBars{direction:ltr}
+.vsFoot{margin:14px 0 0;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.vsFoot p{margin:0;font-size:12px;color:var(--muted)}
+.vsActs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px!important}
+.vsActs .btn{height:36px;font-size:14px;padding:0 14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsActs .link{font-size:13.5px;margin-inline-start:4px}
+/* The bar that asks for the second area: oxblood like the header, over the map. */
+.cmpPick{position:absolute;z-index:1001;bottom:76px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 24px));padding:10px 14px;
+  background:var(--oxblood);color:var(--ivory);border:1px solid var(--gold);border-radius:12px;box-shadow:0 10px 28px rgba(43,33,24,.3);direction:ltr}
+[dir="rtl"] .cmpPick{direction:rtl}
+.cmpPick[hidden]{display:none}
+.cmpPick p{margin:0 0 8px;font-size:14px}
+.cmpSugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cmpSugg .chip{border:1px solid var(--gold);background:var(--ivory);color:var(--espresso);border-radius:999px;padding:5px 11px;font:600 13px/1.1 var(--body);cursor:pointer}
+.cmpSugg .link{color:var(--ivory);font:600 13px/1 var(--body);margin-inline-start:4px}
+.picking .rl[data-area]{cursor:copy}
+@media (max-width:860px){
+  .cmpPanel{position:fixed;z-index:1200;top:auto;bottom:0;inset-inline:0;margin-inline:auto;width:min(100%,640px);max-height:min(60vh,60svh);border-radius:16px 16px 0 0;
+    padding-bottom:env(safe-area-inset-bottom);animation:sheetUp .22s ease-out}
+  .cmpHead{border-radius:16px 16px 0 0}
+  .cmpPick{bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){.cmpPanel{animation:none}}
+
+/* Hotels view (atlas.js drawHotels, hotelLegend): hotels as small paper dots ringed in gold leaf; the key says what
+   is counted and carries the official average room rate when there is one. */
+.hdot,.hhdot{cursor:pointer}
+.legend .hkey{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+.legend .hkey i{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--oxblood);background:var(--gold)}
+:root[data-theme="dark"] .legend .hkey i{border-color:var(--ivory)}
+.legend .hkey.home i{border-color:var(--gold);background:var(--espresso)}:root[data-theme="dark"] .legend .hkey.home i{border-color:var(--ivory)}
+.legend .hstat{margin:6px 0 2px;padding:6px 8px;border-inline-start:3px solid var(--gold);background:var(--panel);border-radius:4px;font-size:12.5px}
+.legend .hstat b{display:block;font-weight:700}.legend .hstat span{color:var(--muted)}
+.leaflet-popup-content .hot,.areaSheet .hot{margin:8px 0 4px;padding-inline-start:8px;border-inline-start:3px solid var(--gold)}
+.htab{width:100%;border-collapse:collapse;margin:6px 0}
+.htab th{text-align:start;font-weight:600;color:var(--muted);font-size:12px;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+.htab td{padding:5px 6px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.htab td:nth-child(2){color:var(--gold-ink);white-space:nowrap;font-size:12px}.htab td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.htab small{display:block;color:var(--muted);font-size:11.5px}
+.hrow{all:unset;cursor:pointer;color:var(--text);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.hrow:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+details.rentMore,details.cardMore{margin:8px 0;border-top:1px solid var(--line);padding-top:6px}
+details.rentMore summary,details.cardMore summary{cursor:pointer;font-weight:600;color:var(--text)}
+.hlinks{display:flex;flex-wrap:wrap;gap:4px 8px}.hlinks .sep{color:var(--muted)}
+/* The price dial (header): an arc on the price key's blues, a gold-edged knob at the median, the lowest and highest
+   area in view at the ends, and the median in the middle. Counts (contracts, places) hide it and show the number. */
+.big .dialBox{position:relative;width:200px;max-width:100%;margin-inline-start:auto}
+.big .dialBox.off{width:auto}
+.big .dialBox.off .dial,.big .dialBox.off .dEnd,.big .dialBox.off .dk,.big .dialBox.off .du{display:none}
+.big .dialBox.off .dialMid{position:static;transform:none}
+.dial{display:block;width:100%;height:auto;overflow:visible}
+.dial .dTrack{fill:none;stroke:rgba(246,241,231,.2);stroke-width:12;stroke-linecap:round}
+.dial .dFill{fill:none;stroke:url(#dialGrad);stroke-width:12;stroke-linecap:round}
+.dial .dKnob{fill:#F6F1E7;stroke:#C9A227;stroke-width:4}
+.big .dialMid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;white-space:nowrap}
+.big .dialMid .dk{font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--band-muted)}
+.big .dialMid .du{font:600 11.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#E2C766}
+.big .dialBox:not(.off) .num{font-size:38px!important;line-height:1}
+.big .dEnd{position:absolute;bottom:2px;font:500 12px/1 var(--body);color:var(--band-muted);font-variant-numeric:tabular-nums}
+.big .dMin{left:8px}.big .dMax{right:8px}
+:root[lang="ar"] .big .dialMid .dk,:root[lang="ar"] .big .dialMid .du{letter-spacing:0;text-transform:none}
+@media (min-width:1100px){.big .dialBox{margin-inline-start:0;width:180px}.big .dialBox:not(.off) .num{font-size:34px!important}}
+@media (max-width:860px){.big .dialBox{margin-inline-start:0;width:156px}.big .dialBox:not(.off) .num{font-size:30px!important}.big .dialMid .dk,.big .dialMid .du{font-size:10px}}
+[dir="rtl"] .big .dialBox{direction:ltr}
+@media (min-width:861px) and (max-width:1099px){.big .dialBox{width:150px}.big .dialBox:not(.off) .num{font-size:28px!important}.big .dialMid .dk,.big .dialMid .du{font-size:10px}.band .big .cap{margin-top:2px}}
+.pwidget{margin:8px 0}.pwidget small{display:block;margin-top:4px}
+.pwidget iframe{display:block;width:100%;height:320px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+/* Places-to-stay views (atlas.js stayPanel): the home picker and the rent check step aside; the budget is nightly. */
+.stayMode .controls .f-home,.stayMode #companion{display:none}
+.legend .hkey.none i{width:7px;height:7px;margin:1.5px;border:1.3px solid var(--warmgray);background:var(--legend)}
+.legend details.aboutP{margin-top:4px}
+.legend details.aboutP summary{cursor:pointer;font-size:12px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;width:max-content}
+.legend details.aboutP summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.legend details.aboutP[open] summary{margin-bottom:4px}
+.cross{margin:8px 0 4px;font-size:13px}.cross .link{font-weight:600;margin-inline-start:4px}
+.htab th:last-child,.htab td.r{text-align:end}
+.htab td.r{white-space:nowrap;font-variant-numeric:tabular-nums;padding-inline-start:8px}
+.htab td:first-child{overflow-wrap:anywhere}
+.bookArea{margin:6px 0 2px;font-size:13px}
+#rows tr.thin td{font-style:italic;color:var(--muted)}
+#rows .link{text-align:start}
+/* The view bar never runs over the zoom buttons: it is given the room beside them (atlas.js fitViewBar) and scrolls. */
+.viewSw .views{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.viewSw .views::-webkit-scrollbar{display:none}
+.viewSw .views button{flex:none;white-space:nowrap}
+/* Long place names wrap, so a list never runs past the card or the phone sheet. */
+.htab{table-layout:fixed}
+.htab .hrow{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.htab th:last-child,.htab td.r{width:5.6em}
+.htab th.st,.htab td.st{width:4.6em}
+/* With the home picker stepped aside (places-to-stay views), the walk filter and the nightly budget share the row. */
+.stayMode .controls .f-walk{grid-area:1/1}.stayMode .controls .f-range{grid-area:1/2}
+@media (max-width:860px){.stayMode .controls .f-range{grid-area:1/1/2/-1}.stayMode .controls .f-walk{grid-area:2/1/3/-1}}
+@media (max-width:339px){.stayMode .controls .f-range{grid-area:1/1}.stayMode .controls .f-walk{grid-area:2/1}}
+.stayMode .controls .f-range:has(~.f-walk[hidden]),.stayMode .controls .f-walk[hidden]~.f-range{grid-area:1/1/2/-1}
+/* Phones: the views as a row of chips above the map (atlas.js placeViews); all five show, wrapping when needed. */
+.viewChips{margin:0 0 8px}.viewChips[hidden]{display:none}
+.viewChips .views{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+.viewChips .views button{flex:none;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font:600 13.5px/1 var(--body);padding:0 13px;height:34px;cursor:pointer}
+.viewChips .views button[hidden]{display:none}
+.viewChips .views button[aria-pressed="true"]{background:var(--sign);color:var(--on-sign);border-color:var(--sign)}
+.viewChips .views button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Metro: a layer switch, in the top-right bar beside place names (no longer in the zoom stack). */
+.viewSw .metroBtn{display:flex;align-items:center;padding:0 10px;height:34px;border-inline-start:1px solid var(--line);font:600 13px/1 var(--body);color:var(--text);text-decoration:none}
+.viewSw .metroBtn[hidden]{display:none}
+.viewSw .metroBtn.on{background:var(--oxblood);color:var(--ivory)}
+.viewSw .metroBtn:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.viewSw:not(:has(.views)) .metroBtn{border-inline-start:0}
+@media (max-width:400px){.viewSw .metroBtn{padding:0 8px;font-size:12px;height:32px}}
+/* The dial's track shows against the oxblood band in both themes. */
+.dial .dTrack{stroke:rgba(246,241,231,.32)}
+/* Metro and place names keep their size; on wide maps only the views part of the bar gives way (and scrolls). */
+.viewSw .metroBtn,.viewSw .names{flex:none}
+.viewSw .metroBtn{width:auto;line-height:1;border-bottom:0;border-radius:0;background:none}
+.viewSw .metroBtn:hover{background:var(--soft)}.viewSw .metroBtn.on,.viewSw .metroBtn.on:hover{background:var(--oxblood);color:var(--ivory)}
+.leaflet-touch .viewSw a.metroBtn,.viewSw a.metroBtn{width:auto;height:34px;line-height:1}
+@media (max-width:400px){.leaflet-touch .viewSw a.metroBtn,.viewSw a.metroBtn{height:32px}}
+/* The key sits bottom right: on this map that corner is mostly desert, so it covers fewer areas than bottom left
+   (the coast and the city run from bottom left to top right). It clears the map credits (wide screens) and the
+   "i" credits button (phones). Physical "right": the map stays left to right in Arabic too. */
+.legend{left:auto;right:12px;bottom:26px}
+@media (max-width:860px){.legend{left:auto;right:8px;bottom:44px}}
+/* The dial and, beside it in bold, what its figure is (atlas.js dialSide), filling the band's empty right side. */
+.big .dialRow{display:flex;align-items:center;gap:22px}
+.big .dialRow .dialBox{margin-inline-start:0;flex:none}
+.big .dialSide{min-width:0;text-align:start}
+.big .dialSide[hidden]{display:none}
+.big .dialSide b{display:block;font:700 clamp(26px,2.6vw,38px)/1.02 var(--cond);letter-spacing:.02em;text-transform:uppercase;color:#E2C766}
+.big .dialSide span{display:block;margin-top:8px;font-size:14px;line-height:1.35;color:var(--band-muted)}
+:root[lang="ar"] .big .dialSide b{letter-spacing:0;text-transform:none}
+@media (max-width:860px){.big .dialRow{gap:14px}.big .dialSide b{font-size:22px}.big .dialSide span{font-size:12.5px;margin-top:5px}}
+@media (max-width:360px){.big .dialSide b{font-size:19px}.big .dialSide span{display:none}}
+/* Metro and English + Arabic place names are on/off layers, so they look like switches, not like the views. */
+.viewSw .metroBtn,.viewSw .names{position:relative;padding-inline-start:38px!important}
+.viewSw .metroBtn::before,.viewSw .names::before{content:"";position:absolute;left:9px;top:50%;width:24px;height:14px;margin-top:-7px;border-radius:7px;background:#B9AFA2;transition:background .15s}
+.viewSw .metroBtn::after,.viewSw .names::after{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#FFFCF5;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.viewSw .metroBtn.on::before,.viewSw .names[aria-pressed="true"]::before{background:var(--oxblood)}
+.viewSw .metroBtn.on::after,.viewSw .names[aria-pressed="true"]::after{left:23px}
+.viewSw .metroBtn.on,.viewSw .metroBtn.on:hover,.viewSw button.names[aria-pressed="true"]{background:none;color:var(--text)}
+:root[data-theme="dark"] .viewSw .metroBtn.on::before,:root[data-theme="dark"] .viewSw .names[aria-pressed="true"]::before{background:var(--gold)}
+@media (prefers-reduced-motion:reduce){.viewSw .metroBtn::before,.viewSw .metroBtn::after,.viewSw .names::before,.viewSw .names::after{transition:none}}
+.big .dialBox.long:not(.off) .num{font-size:28px!important}
+@media (max-width:860px){.big .dialBox.long:not(.off) .num{font-size:23px!important}}
+/* Share a card: a line of text, then the link (atlas.js shareLine). */
+.shareLine{margin:10px 0 4px;font-size:13px;color:var(--muted)}
+.shareLine .link{font-weight:700;color:var(--text);margin-inline-start:4px}
+.shareUrl{width:100%;margin:8px 0 4px;font:13px/1.3 var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text)}
+.areaSheet .shareLine{font-size:14px}
+.areaSheet .shareLine .link{display:inline-flex;align-items:center;min-height:40px}
+.salesNote{margin:8px 0 4px;color:var(--muted)}.salesNote small{font-size:12.5px}.salesNote .link{font-size:12.5px;font-weight:600;margin-inline-start:4px}
+/* The currency switch in the header (atlas.js setCurrency): small, like the language and theme buttons. */
+.curSw select{appearance:none;-webkit-appearance:none;height:32px;padding:0 24px 0 10px;border-radius:999px;border:1.5px solid rgba(246,241,231,.75);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23F6F1E7' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ivory);font:600 13px/1 var(--body);cursor:pointer}
+.curSw select option{color:#2B2118}
+.curSw select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[dir="rtl"] .curSw select{padding:0 10px 0 24px;background-position:left 9px center}
+.controls .f-life{min-width:0}.controls .f-life select{width:100%}.controls .f-life[hidden]{display:none}
+.lifeLine{margin:6px 0 2px;color:var(--text)}.lifeLine small{font-size:12.5px;line-height:1.45}
+.psfSw{display:flex;gap:0;margin-top:6px;border:1px solid var(--line);border-radius:999px;overflow:hidden;width:max-content}
+.psfSw button{border:0;background:none;color:var(--text);font:600 12px/1 var(--body);padding:5px 10px;cursor:pointer}
+.psfSw button[aria-pressed="true"]{background:var(--sign);color:var(--on-sign)}
+.psfSw button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* The exact budget boxes fold away (the map's slider sets the maximum); a shared budget opens them. */
+details.f-range>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:24px}
+details.f-range>summary::-webkit-details-marker{display:none}
+details.f-range>summary::after{content:"";width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
+details.f-range[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+details.f-range[open]>summary{margin-bottom:5px}
+/* Phones: the dial already writes its unit, so the side copy goes and the map starts higher;
+   the "Abu Dhabi right now" facts move below the map. */
+@media (max-width:600px){.big .dialSide{display:none!important}}
+/* Links to the market pages, under the title. */
+.siteNav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font:600 15px/1.3 var(--body)}
+.siteNav a{color:var(--band-text);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
+.siteNav a:hover{color:#E2C766}
+@media (max-width:600px){.siteNav{font-size:14px;margin-top:6px}}
+/* Phones: the map near the top. The rent check comes after the map (Home and Near share a row: panel.css); the five
+   view chips keep wrapping, so every view stays in sight. */
+@media (max-width:860px){
+  .pane>#companion{order:6}
+  details.f-range:not([open])>summary{min-height:20px}
+}
+/* Phones: a smaller dial, so the header takes less of the first screen. */
+@media (max-width:600px){.big .dialBox{width:158px}.big .num{font-size:38px!important}.band .wrap{gap:4px;padding-bottom:12px}.big .cap{margin-top:2px}}
+/* The key's price history folds away. */
+.legend details.trendFold{margin:4px 0 2px}.legend details.trendFold>summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.legend details.trendFold[open]>summary{margin-bottom:4px}
+/* Computers (1100 px and up): the map fills the window and the side panel floats over its inline-start side, slightly
+   see-through with a soft blur (the owner's request, 24 Nov), so it reads as a sheet over the map yet stays easy to read.
+   Map controls and the slide-away tab move to the panel's edge; "Hide the panel" slides it off (atlas.js animateWide). */
+@media (min-width:1100px){
+  :root{--paneW:max(440px,34vw)}
+  :root.mapWide{--paneW:0px}
+  .layout{grid-template-columns:var(--paneW) minmax(0,1fr)}
+  .mapPane{position:fixed;inset:0;height:100vh;height:100svh;z-index:0;padding:0}
+  .mapPane .mapWrap{border-inline-start:0}
+  .pane{position:relative;z-index:2; /* its see-through background: panel.css, loaded last */
+    box-shadow:1px 0 0 var(--line),8px 0 24px rgba(43,33,24,.10);min-height:100vh;min-height:100svh}
+  [dir="rtl"] .pane{box-shadow:-1px 0 0 var(--line),-8px 0 24px rgba(43,33,24,.10)}
+  .pane .controls,.pane .about{background:transparent}
+  .pane>.band{background:color-mix(in srgb,var(--band) 94%,transparent)} /* nearly solid: its gold words keep their contrast */
+  .leaflet-left{left:var(--paneW)}
+  [dir="rtl"] .leaflet-left{left:0}[dir="rtl"] .leaflet-right{right:var(--paneW)}
+  .mapWideBtn{left:var(--paneW)}
+  [dir="rtl"] .mapWideBtn{left:auto;right:var(--paneW)}
+  .mapWrap .map3d .m3x,.mapWrap .map3d .m3n{inset-inline-start:calc(var(--paneW) + 12px)}
+  /* Things centred on the map sit in the middle of the part the panel leaves open. */
+  .mapWrap .mapNote,.mapWrap .cmpPick,.mapWrap .tourBox{left:calc(var(--paneW) + (100% - var(--paneW)) / 2);max-width:calc(100% - var(--paneW) - 32px)}
+  [dir="rtl"] .mapWrap .mapNote,[dir="rtl"] .mapWrap .cmpPick,[dir="rtl"] .mapWrap .tourBox{left:calc((100% - var(--paneW)) / 2)}
+  .mapWrap .tourBox{z-index:1001}
+}
+/* The boxes floating over the map (the key, the Peaks key, the budget slider, the tour, the 3D how-to line) are
+   see-through glass (the owner's request, 24 Nov): a light tint and a blur behind, so the map shows yet the text reads. */
+.mapWrap .legend,.mapWrap .map3d.peaks .pkKey,.mapWrap .budgetSlider:not(.out),.mapWrap .tourBox,.mapWrap .map3d .m3n{
+  background:var(--glass);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);opacity:1}
+/* Phones: five layer switches (Metro, 3D, Bus, Boats, A+ع) must fit beside the zoom buttons: compact pills (filled
+   oxblood when on, no slider graphic), and the bar never reaches the zoom stack (it scrolls if it must). */
+@media (max-width:860px){
+  .viewSw{max-width:calc(100vw - 114px);overflow-x:auto;scrollbar-width:none}
+  .viewSw::-webkit-scrollbar{display:none}
+  .viewSw .metroBtn,.viewSw .names{padding:0 8px!important;font-size:12px}
+  .viewSw .metroBtn::before,.viewSw .metroBtn::after,.viewSw .names::before,.viewSw .names::after{display:none}
+  .viewSw .metroBtn.on,.viewSw .metroBtn.on:hover,.viewSw button.names[aria-pressed="true"]{background:var(--oxblood);color:var(--ivory)}
+}
+/* Live prices for the visitor's dates (atlas.js myDates): a small form in hotel and holiday home cards. */
+.myDates{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.myDates .mdHead{flex-basis:100%;font-weight:600}
+.myDates label{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.myDates input,.myDates select{font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+.myDates .mdLinks{flex-basis:100%}
+/* Over time (time.js): a one-year chart beside the figure and name; measured with the label (labelBox), so placement
+   still keeps labels apart. The line in espresso, the dot in the label's price colour. */
+.rl.spk{display:grid;grid-template-columns:auto auto;column-gap:7px;align-items:center}
+.rl.spk>b,.rl.spk>small{grid-column:1}
+.rl.spk>.spark{grid-column:2;grid-row:1/span 2;width:54px;height:18px;overflow:visible}
+.rl .spark path{fill:none;stroke:#2B2118;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
+.rl .spark circle{fill:var(--cd,var(--c,var(--b4)));stroke:#FFFCF5;stroke-width:1}
+
+/* ADREC's official district figures in an area's card (atlas.js adrecBox). */
+.adrec{margin:6px 0 8px;padding:8px 10px;border-inline-start:3px solid var(--gold,#C9A227);background:rgba(201,162,39,.08);border-radius:6px}
+.adrec p{margin:0 0 4px}

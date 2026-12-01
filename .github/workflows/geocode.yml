@@ -1,0 +1,86 @@
+name: Place unplaced areas   # the weekly OpenStreetMap refresh; the name is kept from the Dubai engine
+
+# Weekly (and by hand), all from OpenStreetMap, each step keeping its current file if Overpass can't be reached or
+# the answer looks broken:
+#   1. Abu Dhabi's districts and outlines (collector/ad_districts.py).
+#   2. Bus routes and stops (collector/ad_routes.py; ITC's own timetable feed is offline).
+#   3. Hotels for the Hotels view (collector/hotels.py), and what's near each district (collector/lifestyle.py).
+on:
+  schedule:
+    - cron: "41 3 * * 0"   # Sundays 06:41 Kuwait time
+  workflow_dispatch:
+
+permissions:
+  actions: write    # to keep this workflow's schedule switched on (step below)
+  contents: write   # pushes to the data branch
+
+# Its own queue: GitHub keeps only one waiting run per group, so sharing the daily pull's group let a late timer run of
+# the pull cancel this weekly job while it waited. It waits for a running pull before loading; if they still clash, the
+# save stops with an error rather than losing either job's work.
+concurrency:
+  group: weekly-places
+  cancel-in-progress: false
+
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    # Each source has its own limit, so one slow Overpass answer can't use up the job's time; the job had a single
+    # 15-minute limit and a run was cut off at 15 (22 Nov) before the routes step was even added.
+    timeout-minutes: 85  # up to 30 minutes waiting for a running pull, then the sources' own limits
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep this schedule switched on (GitHub turns off quiet scheduled workflows after 60 days)
+        # Data commits go to the data branch, so main can be quiet for weeks. A disabled workflow can't be
+        # started by cron-job.org either. Same call as Flattery's scan.
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/geocode.yml/enable" && echo "schedule kept on"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Wait while a daily pull is running (both save the same files; up to 30 minutes)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 1 60); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/daily-ejari.yml/runs?status=in_progress&per_page=5" --jq '.total_count' || echo 0)
+            if [ "${n:-0}" = "0" ]; then echo "no daily pull running"; exit 0; fi
+            echo "a daily pull is running; waiting ($i)"; sleep 30
+          done
+          echo "still running after 30 minutes; going ahead (a clash makes the save stop, never lose data)"
+      - name: Load the current data (data branch)
+        run: scripts/data-branch.sh load
+      - name: Districts and outlines (OpenStreetMap)
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python3 collector/ad_districts.py
+      - name: Bus routes and stops (OpenStreetMap)
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python3 collector/ad_routes.py
+      - name: Hotels (OpenStreetMap)
+        timeout-minutes: 10
+        # One Overpass request; keeps the current file if it can't be reached or the result looks wrong.
+        continue-on-error: true
+        run: python3 collector/hotels.py
+      - name: What's near each area (beaches, golf, parks, malls, schools; OpenStreetMap)
+        timeout-minutes: 12
+        continue-on-error: true  # the Near filter and the card lines hide without it
+        run: python3 collector/lifestyle.py
+      - name: Rebuild and check
+        run: |
+          python3 collector/ad_build.py
+          python3 -m unittest discover -s tests -p "test_data.py"
+      - name: Save the data (data branch)
+        id: save
+        run: |
+          scripts/data-branch.sh save "data: place unplaced areas $(TZ=Asia/Kuwait date '+%Y-%m-%d')"
+
+  deploy:
+    needs: place
+    if: needs.place.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

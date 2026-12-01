@@ -1,0 +1,159 @@
+name: Daily pull   # three times a day; the file name daily-ejari.yml is kept from the Dubai engine (other files link to it)
+
+# Abu Dhabi has no open rent source yet (Tawtheeq contracts are not published), so the daily pull rebuilds the
+# districts' page files (collector/ad_build.py), refreshes exchange rates, and prices hotels and holiday homes (the
+# `stays` job: Xotelo, free, no key; Google Hotels through SerpApi when SERPAPI_KEY is set). When an open rent source
+# arrives, its collector goes before the build step. The data lives on the `data` branch (scripts/data-branch.sh); the
+# site is redeployed only when the data changed.
+on:
+  schedule:
+    # 05:17, 13:17 and 21:17 Kuwait. cron-job.org starts it at these times through GitHub's API
+    # (GitHub's own schedule runs hours late); this schedule is the backup. A duplicate start
+    # minutes later does nothing: each source waits at least 6 hours between pulls.
+    - cron: "17 2,10,18 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Pull again even if a source was pulled less than 6 hours ago (use sparingly)"
+        type: boolean
+        default: false
+      allow_shrink:
+        description: "Publish even if contracts or areas dropped by more than 30% (only if the drop is real)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["data/inbox/**"]
+
+permissions:
+  actions: write    # to keep this workflow's schedule switched on (step below)
+  contents: write
+
+concurrency:
+  group: daily-pull
+  cancel-in-progress: false
+
+jobs:
+  # GitHub's own timer often fires hours late, so its runs land just after one cron-job.org already
+  # started. A timer run steps aside when a pull succeeded in the last 3 hours (manual and cron-job.org
+  # starts always run); the timer stays as the backup if cron-job.org stops.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
+    steps:
+      - name: Skip a late timer run right after a successful pull
+        id: recent
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            since=$(date -u -d '3 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/daily-ejari.yml/runs?status=success&per_page=10" \
+                  --jq "[.workflow_runs[] | select(.run_started_at >= \"$since\")] | length" || echo 0)
+            if [ "${n:-0}" -gt 0 ]; then skip=true; echo "a pull succeeded since $since: this late timer run steps aside"; fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+  pull:
+    needs: guard
+    if: needs.guard.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - name: Note the start time (for the run log)
+        run: echo "RUN_STARTED=$(date -u +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - name: Keep this schedule switched on (GitHub turns off quiet scheduled workflows after 60 days)
+        # Data commits go to the data branch, so main can be quiet for weeks. A disabled workflow can't be
+        # started by cron-job.org either. Same call as Flattery's scan.
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-ejari.yml/enable" && echo "schedule kept on"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Load the current data (data branch)
+        run: scripts/data-branch.sh load
+      - name: "Exchange rates for the map's currency switch (ECB via Frankfurter, once a day)"
+        continue-on-error: true  # without them the map offers AED and USD (the peg) only
+        run: python3 collector/fx.py
+      - name: Build map data from the districts (refuses to publish a much smaller catalog than the last one)
+        run: python3 collector/ad_build.py
+      - name: Check the data before publishing (stops the commit if it looks broken)
+        run: python3 -m unittest discover -s tests -p "test_data.py" -v
+      - name: Log this run (data/runs.jsonl, last 300) 
+        run: python3 scripts/run_log.py
+      - name: Save the data (data branch; nothing is saved if nothing changed)
+        id: save
+        run: |
+          scripts/data-branch.sh save "data: update $(TZ=Asia/Kuwait date '+%Y-%m-%d %H:%M') Kuwait"
+      - name: Remove imported inbox files from main
+        run: |
+          git add -A data/inbox
+          if git diff --cached --quiet; then echo "inbox empty"; exit 0; fi
+          git -c user.name="abudhabi_map bot" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -m "data: imported inbox file(s); contracts are on the data branch"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; sleep $((i * 5)); git pull --rebase -q origin main; done
+          exit 1
+
+  deploy:
+    needs: pull
+    # Saved rents are deployed even if a later step of the pull (the inbox clean-up) failed.
+    if: ${{ !cancelled() && needs.pull.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  # Places-to-stay prices after the rents are saved and live: Xotelo answers slowly (about 4.5 s a request), so pricing
+  # hotels and holiday homes takes about 10 minutes; the rents no longer wait for it (29 Nov). Its own save and deploy.
+  stays:
+    needs: [guard, pull]
+    if: ${{ !cancelled() && needs.guard.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45  # the steps' own limits add up to 30; room for checkout, loading and saving
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Load the current data (data branch, with the rents just saved)
+        run: scripts/data-branch.sh load
+      - name: "Hotel prices (Xotelo, free, no key; about 100 hotels a pull on two sample nights, so each is refreshed every couple of days)"
+        continue-on-error: true  # a failure keeps the last prices (shown up to 10 days) and the state says why
+        timeout-minutes: 15
+        run: python3 collector/hotel_prices.py
+      - name: "Holiday homes and serviced apartments (Xotelo, free, no key; about 50 a pull, priced like hotels)"
+        continue-on-error: true  # a failure keeps the last prices (shown up to 10 days) and the state says why
+        timeout-minutes: 10
+        run: python3 collector/holiday_homes.py
+      - name: "Google Hotels prices via SerpApi (free plan: two searches a pull, at most 240 a month; needs SERPAPI_KEY)"
+        continue-on-error: true  # without the key the state says so; a failure keeps the last prices
+        timeout-minutes: 5
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python3 collector/serp_stays.py
+      - name: "Hotel and holiday home price history (each area's median a night, one snapshot a day, never deleted)"
+        continue-on-error: true  # a history gap is listed on the status page, never a reason to stop the build
+        run: python3 collector/stay_history.py
+      - name: Check the stay files before saving (each parses; the price history is never shorter)
+        run: python3 scripts/check_stays.py
+      - name: Save the stay prices (data branch; nothing is saved if nothing changed)
+        id: save
+        run: |
+          scripts/data-branch.sh save "data: stay prices $(TZ=Asia/Kuwait date '+%Y-%m-%d %H:%M') Kuwait"
+
+  deploy-stays:
+    needs: [stays, deploy]
+    if: ${{ !cancelled() && needs.stays.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      artifact: github-pages-stays

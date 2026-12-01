@@ -1,0 +1,130 @@
+/* Check a rent, My areas, what's new. Uses the page's tokens (--sign, --panel, --line…). */
+#companion{padding-top:22px}
+#companion [hidden]{display:none!important}
+.btn.primary{background:var(--sign);border-color:var(--sign);color:var(--on-sign)}
+.btn.primary:hover{background:var(--sign-ink);border-color:var(--sign-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{border:0;background:none;padding:0;color:var(--text);font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.sep{color:var(--muted);margin:0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:6px 12px;font:500 14px/1.2 var(--body);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--sign)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--sign);color:var(--on-sign);vertical-align:1px}
+.up{color:var(--bad)}.down{color:var(--ok)}
+
+.ck{background:var(--panel);border-radius:12px;padding:20px 22px}
+.ck-head h2{margin:0 0 4px}
+.ck-head p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.ck-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end} /* area, rent, Check: the home is the map's Home picker */
+.ck-others{margin:2px 0 6px;font-size:13.5px}.ck-others .link{font-size:13.5px}
+.ck-form .field input,.ck-form .field select{width:100%}
+.ck-form .opt{font-weight:400}
+.ck-form .btn{padding:11px 22px;font-size:19px}
+.ck-result:empty{display:none}
+.ck-result{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.ck-what{margin:0;font-size:15px}
+.ck-big{margin:2px 0;font:700 clamp(36px,5vw,54px)/1 var(--cond);font-variant-numeric:tabular-nums}
+.ck-big span{font:500 18px/1 var(--body);color:var(--muted)}
+.ck-answer>.muted{margin:4px 0 0;font-size:14px}
+.ck-verdict{margin:12px 0 0;font-size:17px}
+.ck-verdict small{color:var(--muted);font-size:13px}
+.ck-finds{margin:12px 0 0;padding-inline-start:18px;font-size:15px}
+.ck-finds li{margin-bottom:6px}
+.ck-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin-top:16px}
+.ck-actions .btn{margin-inline-end:16px}
+.ck-empty p{margin:0 0 6px}
+.ck-remind{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.ck-remind .field input,.ck-remind .field select{width:100%}
+.ck-remind p{grid-column:1/-1;margin:0;font-size:13px}
+.ck-done{margin:12px 0 0;font-size:14px;color:var(--ok);font-weight:600}
+
+.ck-new{border:2px solid var(--sign);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.ck-new p{margin:0 0 6px}.ck-new ul{margin:0 0 10px;padding-inline-start:18px}
+
+.ck-mine{margin-top:14px}
+.ck-mine h3{font:700 24px/1.1 var(--cond);margin:0 0 8px}
+.mine-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mine-list li{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.mine-main{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;border:0;background:none;padding:10px 12px;padding-inline-end:36px;color:var(--text);font:inherit;cursor:pointer;border-radius:10px}
+.mine-main:hover{background:var(--hover)}
+.mine-fig{font:700 20px/1.2 var(--cond)}
+.mine-fig small{font:600 13px var(--body)}
+.mine-list .x{position:absolute;top:6px;inset-inline-end:6px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
+.mine-recent{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mine-settings{margin-top:12px;font-size:14px}
+.mine-settings summary{color:var(--muted)}
+.set-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:10px}
+.set-grid .check{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.data-acts{margin:4px 0 0}
+.ck-popact{margin:10px 0 0}
+.ck-popact .btn{font-size:15px;padding:6px 12px}
+
+.ck-close{display:none}
+.ck-head{position:relative}
+@media (max-width:860px){
+  .ck-close{display:inline;position:absolute;top:2px;inset-inline-end:0;font-size:15px}
+  /* Compact (default on phones): one line, area + Check; the map stays high on the first screen. */
+  #companion.compact{padding-top:10px}
+  #companion.compact .ck{padding:10px 12px}
+  #companion.compact .ck-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #companion.compact .ck-form{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  #companion.compact .ck-area{grid-column:auto}
+  #companion.compact .ck-area .lbl,#companion.compact .ck-unit,#companion.compact .ck-rent,
+  #companion.compact .ck-result,#companion.compact .ck-mine{display:none}
+  #companion.compact .ck-form .btn{grid-column:auto;padding:9px 16px;font-size:17px}
+
+  #companion{padding-top:14px}
+  .ck{padding:16px}
+  .ck-form{grid-template-columns:minmax(0,1fr) auto}
+  .ck-form .ck-area{grid-column:1/-1}
+  .ck-remind,.set-grid{grid-template-columns:1fr}
+}
+
+/* Map legend note (index.html): areas left out of the All units view */
+.legend .note{font-size:11px;color:var(--muted);margin-top:4px;max-width:230px}
+/* Dark mode: actions are gold with ink type (5.9:1); outline buttons gold on ink. */
+/* Rent dial in the rent check (style in index.html): share of AED 100k */
+/* The figure's price-key colour, as on the map's badges. */
+.ck-big .keyChip{display:inline-block;width:.55em;height:.55em;border-radius:3px;vertical-align:.04em;margin-inline-end:.22em;background:var(--c);box-shadow:inset 0 0 0 1px rgba(43,33,24,.3)}
+@media (min-width:1100px){
+  /* Compact in the left pane: two rows (area + home, rent + Check), smaller type, less padding. */
+  #companion{padding-top:10px}
+  .ck{padding:10px 14px 12px}
+  .ck-head h2{font-size:22px;margin:0 0 6px}
+  .ck-head p{display:none}
+  .ck-form{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px 8px}
+  .ck-form .field{font-size:11.5px;gap:2px}
+  .ck-form .field input,.ck-form .field select{padding:6px 9px;font-size:13.5px}
+  .ck-form .btn{padding:6px 14px;font-size:16px}
+  .ck-result{margin-top:8px;padding-top:8px}
+  .ck-what{font-size:13px}
+  .ck-big{font-size:32px;margin:1px 0}
+  .ck-big span{font-size:15px}
+  .ck-answer>.muted{font-size:12px;margin-top:2px}
+  .ck-verdict{font-size:14px;margin-top:6px}
+  .ck-finds{font-size:12.5px;line-height:1.35;margin-top:6px}
+  .ck-finds li{margin-bottom:2px}
+  .ck-actions{margin-top:8px;font-size:13.5px}
+  .ck-actions .btn{padding:5px 10px;font-size:14px;margin-inline-end:10px}
+  .ck-actions .sep{margin:0 5px}
+  .ck-mine{margin-top:8px}
+  .ck-mine h3{font-size:19px;margin-bottom:6px}
+  .mine-main{padding:7px 10px;padding-inline-end:32px}
+  .mine-fig{font-size:17px}
+  .ck-remind,.set-grid{grid-template-columns:1fr}
+  .mine-list{grid-template-columns:1fr}
+}
+
+/* "What does this mean?": the fixed explanations, folded under the answer. */
+.ck-more{margin:8px 0 10px;font-size:13.5px}.ck-more summary{color:var(--gold-ink);font-weight:600;cursor:pointer}
+.ck-more p{margin:6px 0 0;color:var(--muted)}
+/* Phones: the figure and the verdict first; nearby, rank and owner figures fold under "More about this area"
+   (open on wider screens). */
+.ck-moreinfo summary{color:var(--gold-ink);font-weight:600;cursor:pointer;font-size:14px;margin:4px 0}
+@media (min-width:861px){.ck-moreinfo summary{display:none}}
+/* Phones: the compact area check runs the full width, aligned with the filters under it. */
+@media (max-width:860px){#companion.compact .ck{padding:0;background:none;border:0;box-shadow:none}}
+@media (max-width:860px){#companion{align-self:stretch;width:100%;padding-inline:16px}}
+/* A long card scrolls: its two actions stay pinned to the card's bottom edge, never half cut off. */
+.leaflet-popup-scrolled .ck-popact{position:sticky;bottom:0;z-index:2;margin:10px 0 0;padding:8px 0 2px;background:var(--label);box-shadow:0 -8px 8px -6px rgba(0,0,0,.12)}
+:root[data-theme="dark"] .leaflet-popup-scrolled .ck-popact{background:var(--panel)}

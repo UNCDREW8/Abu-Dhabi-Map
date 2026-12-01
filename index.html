@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Abu Dhabi Real Estate Atlas | Tawtheeq</title>
+<meta name="description" content="Abu Dhabi district by district: hotel and holiday home prices a night, buses and what is nearby, and rents from Tawtheeq contracts once they are published. Not asking prices.">
+<link rel="alternate" type="application/rss+xml" title="Abu Dhabi Real Estate Atlas: what changed" href="feed.xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Abu Dhabi Real Estate Atlas">
+<meta property="og:title" content="Abu Dhabi Real Estate Atlas: what tenants actually pay">
+<meta property="og:description" content="Median yearly rent for every Abu Dhabi area, from Tawtheeq contracts. Check your rent in seconds.">
+<meta property="og:url" content="https://uncdrew8.github.io/Abu-Dhabi-Map/">
+<meta property="og:image" content="https://uncdrew8.github.io/Abu-Dhabi-Map/assets/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abu Dhabi Real Estate Atlas: what tenants actually pay, from Tawtheeq contracts">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#521825">
+<script>/* Theme before first paint: saved choice, else the phone/computer setting. */
+(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t;
+/* Language before first paint: a ?lang= link (remembered), else the saved choice, else the device language. */
+var q=new URLSearchParams(location.search).get('lang'),l;try{if(q==='ar'||q==='en')localStorage.setItem('lang',q);l=localStorage.getItem('lang')}catch(e){}
+l=q==='ar'||q==='en'?q:l==='ar'||l==='en'?l:/^ar\b/i.test((navigator.languages||[navigator.language||''])[0]||'')?'ar':'en';
+document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'})();</script>
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/app/atlas.css?v=__BUILD__">
+<link rel="stylesheet" href="assets/app/companion.css?v=__BUILD__">
+<link rel="stylesheet" href="assets/app/panel.css?v=__BUILD__">
+<link rel="stylesheet" href="assets/app/fun.css?v=__BUILD__">
+</head>
+<body>
+<div class="layout">
+<div class="pane">
+<header class="band">
+  <div class="topBtns"><div class="langSw" id="langSw" role="group" aria-label="Language"><button type="button" data-l="en" lang="en" aria-pressed="true">English</button><button type="button" data-l="ar" lang="ar" aria-pressed="false">عربي</button></div>
+  <label class="curSw"><span class="vh" data-t="cur">Currency on the map</span><select id="cur"><option value="AED">AED</option><option value="USD">USD</option><option value="EUR" hidden>EUR</option><option value="GBP" hidden>GBP</option></select></label>
+  <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Dark</span></button></div>
+  <div class="wrap">
+    <div>
+      <h1 id="title" data-t="title">Abu Dhabi Real Estate Atlas</h1>
+      <nav class="siteNav" aria-label="More from the atlas" data-t-aria="nav.aria" data-t="nav.pages"><a href="stats/">Market stats</a><a href="areas/">All areas</a><a href="yields/">Best yields</a></nav>
+      <p data-t="tagline">Abu Dhabi, district by district: what a night costs in its hotels and holiday homes today, and what tenants <b>actually pay</b> once Tawtheeq rent contracts are published. Never asking prices.</p>
+    </div>
+    <div class="big" aria-live="polite">
+      <!-- The price dial (atlas.js setDial): the median of what's on screen, between its lowest and highest area. -->
+      <div class="dialRow">
+      <div class="dialBox" id="dialBox">
+        <svg class="dial" id="dial" viewBox="0 0 200 172" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="dialGrad" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0"><stop offset="0" stop-color="#C6DBEF"/><stop offset=".55" stop-color="#6BAED6"/><stop offset="1" stop-color="#2171B5"/></linearGradient></defs>
+          <path class="dTrack" id="dialTrack" d=""/><path class="dFill" id="dialFill" d=""/><circle class="dKnob" id="dialKnob" r="9" cx="0" cy="0"/>
+        </svg>
+        <div class="dialMid"><span class="dk" id="dialKind">Median rent</span><span class="num"><span id="med" aria-label="—">—</span></span><span class="du" id="dialUnit">AED a year</span></div>
+        <span class="dEnd dMin" id="dialMin"></span><span class="dEnd dMax" id="dialMax"></span>
+      </div>
+      <!-- Beside the dial, in bold: what the figure is (atlas.js dialSide). -->
+      <div class="dialSide" id="dialSide" hidden><b id="dsUnit"></b><span id="dsWhat"></span></div>
+      </div>
+      <span class="cap" id="medLabel">Median yearly rent in view</span>
+    </div>
+  </div>
+</header>
+
+<!-- The filters drive the map, so on wide screens they come right under the header (phones order them in CSS). -->
+<nav class="controls" aria-label="Filters" data-t-aria="filters">
+  <div class="wrap">
+    <label class="field f-home"><span data-t="f.home">Home</span><select id="home"></select></label>
+    <details class="field f-range"><summary><span id="rangeLbl" data-t="f.range">Yearly rent budget (AED)</span></summary>
+      <div class="pair" role="group" aria-labelledby="rangeLbl"><input id="min" type="number" min="0" inputmode="numeric" placeholder="Min" data-t-ph="ph.min" aria-label="Min rent (AED)" data-t-aria="f.min"><span aria-hidden="true">–</span><input id="max" type="number" min="0" inputmode="numeric" placeholder="Max" data-t-ph="ph.max" aria-label="Max rent (AED)" data-t-aria="f.max"></div></details>
+    <!-- State behind the home picker and the map's Rent / Sale price / Yield bar (atlas.js). -->
+    <select id="unit" hidden aria-hidden="true" tabindex="-1"><option value="">All units</option></select>
+    <select id="metric" hidden aria-hidden="true" tabindex="-1"><option value="median">Rent</option><option value="sale">Sale price</option><option value="sale_psf">Sale price per sq ft</option><option value="median_sqm">Rent per m²</option></select>
+  </div>
+</nav>
+
+<section class="wrap" id="companion" aria-labelledby="ckTitle"></section>
+
+
+<div class="wrap staleWrap">
+<div class="stale" id="stale" role="status"><span id="staleText"></span><button class="x" id="staleX" type="button" aria-label="Hide this warning" data-t-aria="hide">×</button></div>
+</div>
+
+<main>
+  <section class="wrap factsArea" aria-label="Key figures" data-t-aria="facts">
+    <dl class="facts">
+      <!-- These follow the chosen home and view (atlas.js keyFacts): contracts behind the map, the cheapest area, areas shown. -->
+      <div><dt id="n12T">Contracts, last 12 months</dt><dd id="n12">—</dd></div>
+      <div><dt id="mappedT">Cheapest area</dt><dd id="mapped">—</dd></div>
+      <div><dt id="nAreasT">Areas on the map</dt><dd id="nAreas">—</dd></div>
+    </dl>
+    <!-- In the Hotels and Holiday homes views these figures replace the rent ones (atlas.js stayFacts). -->
+    <dl class="facts stayFacts" id="stayFacts" hidden>
+      <div><dt id="sfPricedT">Places with a price</dt><dd id="sfPriced">—</dd></div>
+      <div><dt id="sfMedT">Abu Dhabi median a night</dt><dd id="sfMed">—</dd></div>
+      <div><dt id="sfLowT">Cheapest area</dt><dd id="sfLow">—</dd></div>
+    </dl>
+    <p class="fresh" id="fresh">—</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="tableTitle">
+    <div class="tableHead">
+      <div><h2 id="tableTitle">Newest contracts</h2><p id="updated">—</p></div>
+      <div class="tableTools"><label class="tblFind"><span class="vh" data-t="f.find">Find in the table</span><input id="search" type="search" placeholder="Find in the table" data-t-ph="f.find.ph" autocomplete="off"></label>
+      <button id="export" class="btn" type="button" data-t="csv">Download CSV</button></div>
+    </div>
+    <div class="tableWrap" tabindex="0" role="region" aria-label="Rents table (scrolls)" data-t-aria="table"><table><thead id="thead"></thead><tbody id="rows"><tr><td class="muted" data-t="loadingRents">Loading rents…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="about" aria-label="About the data" data-t-aria="about">
+    <div class="wrap">
+      <div>
+        <h3 data-t="a.read">Reading the map</h3>
+        <p data-t="a.read1">Each label shows an area's typical yearly rent (its median) for the home you picked, on a badge in its price colour. Where areas sit too close to read, they merge into one label named after the busiest area with how many more it covers ("Al Reem Island + 12 areas"), showing their contract-weighted average. Tap it to zoom in; tap a single area's label for the breakdown by unit.</p>
+        <p data-t="a.read2">Labels sit at an approximate reference point for each area, not on a building.</p>
+        <p data-t="a.read3">In Hotels and Holiday homes each label is an area's typical price a night (the median of its places with a price); dashed labels rest on fewer than 3 places. Solid dots have a price; hollow rings (from street level) are places with none on booking sites.</p>
+      </div>
+      <div>
+        <h3 data-t="a.where">Where the numbers come from</h3>
+        <div id="inUse"><p data-t="loading">Loading…</p></div>
+        <details id="unmatchedBox"><summary data-t="a.unm">Areas not on the map yet (<span id="unmatchedN">0</span>)</summary><p class="muted" data-t="a.unm2">They are in the table. Districts come from OpenStreetMap.</p><ul id="unmatched"></ul></details>
+        <p class="statusLink"><a href="status/" data-t="a.status">Data status: the latest pulls, counts and alerts →</a></p>
+        <p class="pagesLink" data-t="a.pages"><a href="stats/">Abu Dhabi rents this month</a> · <a href="areas/">All areas</a> · <a href="yields/">Best yields</a> · <a href="feed.xml">What changed (RSS)</a></p>
+      </div>
+      <div>
+        <h3 data-t="a.not">What this is not</h3>
+        <p data-t="a.not1">Not asking prices from listing sites. An independent tool, not an official DMT or ADREC service.</p>
+        <p data-t="a.not2">Hotel and holiday home prices are samples (the lowest offer for two nights two to three weeks ahead), not live booking prices for your dates: the booking site sets the price.</p>
+        <p data-t="a.src">Sources: districts and their outlines, buses and what is nearby: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map problem</a>. Rents: none yet. Tawtheeq contracts (Department of Municipalities and Transport) are not published as open data; when they are, their medians appear here, never figures we made up.</p>
+        <p data-t="a.src2">Places to stay: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Hotel and holiday home prices: booking sites, via <a href="https://xotelo.com/" target="_blank" rel="noopener">Xotelo</a> (TripAdvisor), and Google Hotels via <a href="https://serpapi.com/" target="_blank" rel="noopener">SerpApi</a> where Xotelo has none.</p>
+        <p class="muted" data-t="a.built">Built with Leaflet (BSD-2-Clause), MapLibre GL JS (BSD-3-Clause) and Barlow fonts (SIL OFL). The rolling number and title animation are our own versions of React Bits' Counter and SplitText.</p>
+      </div>
+    </div>
+  </section>
+  <footer class="wrap" id="foot"></footer>
+</main>
+</div><!-- /pane -->
+
+<section class="mapPane" aria-label="Map" data-t-aria="map">
+  <div class="wrap">
+    <div class="mapWrap">
+        <div id="map" role="region" aria-label="Map of yearly rents by area" data-t-aria="mapRegion"></div>
+        <div class="legend" id="legend" hidden></div>
+    </div>
+  </div>
+</section>
+</div><!-- /layout -->
+
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/app/i18n.js?v=__BUILD__"></script>
+<script src="assets/app/labels.js?v=__BUILD__"></script>
+<script src="assets/app/transit.js?v=__BUILD__"></script>
+<script src="assets/app/partners.js?v=__BUILD__"></script>
+<script src="assets/app/keys.js?v=__BUILD__"></script>
+<script src="assets/app/atlas.js?v=__BUILD__"></script>
+<script src="assets/app/insights.js?v=__BUILD__"></script>
+<script src="assets/app/companion.js?v=__BUILD__"></script>
+<script src="assets/app/fun.js?v=__BUILD__"></script>
+<script src="assets/app/routes.js?v=__BUILD__"></script>
+<script src="assets/app/street.js?v=__BUILD__"></script>
+<script src="assets/app/time.js?v=__BUILD__"></script>
+<!-- GoatCounter visit counts: no cookies, nothing stored in the browser, no personal data (not loaded on localhost;
+     paths are prefixed with the host so the owner's apps share one dashboard). Same snippet as Flattery. -->
+<script>
+  (function () {
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    window.goatcounter = { endpoint: 'https://salacompany.goatcounter.com/count', path: function (p) { return location.host + p; } };
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://salacompany.goatcounter.com/count');
+    document.body.appendChild(s);
+  })();
+</script>
+</body></html>

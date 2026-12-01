@@ -1,0 +1,26 @@
+district,adrec_name,apt_sale_k_sqm,apt_sale_max_k_sqm,villa_sale_k_sqm,villa_sale_max_k_sqm,apt_lease_bn,villa_lease_bn
+Al Saadiyat Island,Al Saadiyat Island,42,142,23,100,0.46,0.21
+Al Maryah Island,Al Maryah Island,36,92,,,,
+Al Reem Island,Al Reem Island,18,38,14,16,1.57,0.01
+Fahid Island,Fahid Island,40,52,,,,
+Yas Island,Yas Island,25,104,18,53,0.22,0.26
+Al Jubail Island,Al Jubail Island,20,26,24,34,,
+Al Rahah,Al Raha,21,39,12,12,1.16,0.04
+Khalifa City,Khalifa City,14,25,12,26,0.38,0.95
+Al Hidayriyyat,Al Hidayriyyat Island,24,33,15,36,,
+Zayed City,Zayed City,16,21,16,22,,
+Madinat Al Riyad,Madinat Al Riyad,,,6,18,,
+Al Shamkhah,Al Shamkhah,14,21,6,26,,
+Al Reef,Al Reef,11,20,12,17,,
+Al Bahyah,Al Bahyah,,,10,16,,
+Ghantout,Ghantout (Bayn),,,25,45,,
+Al Zahiyah,Al Zahiyah,,,,,1.20,0.01
+Al Danah,Al Danah,,,,,2.44,0.04
+Al Hisn,Al Hisn,,,,,0.77,0.01
+Al Nahyan,Al Nahyan,,,,,0.65,0.09
+Al Khalidiyah,Al Khalidiyah,,,,,0.30,0.07
+Al Manhal,Al Manhal,,,,,0.23,0.19
+Al Bateen,Al Bateen,,,,,0.79,0.14
+Al Sa'adah,Al Sa`adah,,,,,0.31,0.07
+Al Muntazah,Al Muntazah,,,,,0.28,0.21
+Mohamed Bin Zayed City,Mohamed Bin Zayed City,,,,,0.92,0.57
