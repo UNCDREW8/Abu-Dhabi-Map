@@ -66,8 +66,22 @@ def join_ways(ways):
     return rings
 
 
-def name_of(tags):
-    return (tags.get("name:en") or tags.get("name") or "").strip()
+# Districts OpenStreetMap names only in Arabic: their usual English names (area names are English; links are made from them).
+ENGLISH = {"جزيرة مروح": "Marawah Island"}
+
+
+def name_of(tags, osm_id=None):
+    """English name; an Arabic-only name gets its known English one, else the OSM id beside it (so its link is not empty)."""
+    name = (tags.get("name:en") or tags.get("int_name") or tags.get("name") or "").strip()
+    if name and not any("a" <= c.lower() <= "z" for c in name):
+        name = ENGLISH.get(name) or f"{name} ({osm_id})"
+    return name
+
+
+def name_ar_of(tags):
+    ar = (tags.get("name:ar") or "").strip()
+    name = (tags.get("name") or "").strip()
+    return ar or (name if name and not any("a" <= c.lower() <= "z" for c in name) else "")
 
 
 def build(raw, today=None):
@@ -77,7 +91,7 @@ def build(raw, today=None):
         if el.get("type") != "relation":
             continue
         t = el.get("tags") or {}
-        label = name_of(t)
+        label = name_of(t, el.get("id"))
         if not label:
             continue
         ways = [[(p["lon"], p["lat"]) for p in m.get("geometry") or []]
@@ -92,7 +106,7 @@ def build(raw, today=None):
         if not (BBOX[0] <= lat <= BBOX[2] and BBOX[1] <= lng <= BBOX[3]):
             continue  # its reference point outside the emirate's box: a mapping error, not a district
         area = sum(abs(ring_area_centroid(r)[0]) for r in rings) * KM2 * abs(__import__("math").cos(lat * 3.14159265 / 180))
-        districts.append({"label": label, "name_ar": (t.get("name:ar") or "").strip(), "lat": round(lat, 5),
+        districts.append({"label": label, "name_ar": name_ar_of(t), "lat": round(lat, 5),
                           "lng": round(lng, 5), "km2": round(area, 2), "osm": el["id"]})
         rs = [[[round(x, 4), round(y, 4)] for x, y in simplify(r)] for r in rings]
         rs = [r for r in rs if len(r) >= 3]

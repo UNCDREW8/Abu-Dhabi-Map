@@ -23,9 +23,9 @@ const AREAS = [
 
 test('search: exact, nicknames, official DMT names, buildings, typos', () => {
   assert.equal(RI.searchAreas(AREAS, 'Arjan')[0].how, 'exact');
-  assert.equal(RI.searchAreas(AREAS, 'jvc')[0].area.label, 'Jumeirah Village Circle');
+  assert.equal(RI.searchAreas([...AREAS, area('Al Reem Island', 24.497, 54.405, [one(90000, 4000)])], 'reem')[0].area.label, 'Al Reem Island');
   assert.equal(RI.searchAreas(AREAS, 'al barsha south fourth')[0].area.label, 'Jumeirah Village Circle');
-  assert.equal(RI.searchAreas(AREAS, 'dubai')[0].how, 'starts');
+  assert.equal(RI.searchAreas(AREAS, 'abu dhabi')[0].how, 'starts');
   assert.deepEqual(RI.searchAreas(AREAS, 'bloom').map(h => [h.area.label, h.how]), [['Jumeirah Village Circle', 'building']]);
   const typo = RI.searchAreas(AREAS, 'busines bay');
   assert.equal(typo[0].area.label, 'Business Bay');
