@@ -6,28 +6,28 @@
     "status": "ok"
   },
   "holiday_homes": {
-    "last_ok_at": "2026-12-27T09:07:38+00:00",
-    "last_run_at": "2026-12-27T09:07:38+00:00",
-    "list_at": "2026-12-26T16:35:00+00:00",
-    "listed": 97,
-    "priced": 29,
+    "last_ok_at": "2026-12-27T17:10:34+00:00",
+    "last_run_at": "2026-12-27T17:10:34+00:00",
+    "list_at": "2026-12-27T17:05:44+00:00",
+    "listed": 93,
+    "priced": 28,
     "state": "ok",
     "status": "ok"
   },
   "hotel_prices": {
     "extra": 273,
     "hotels": 181,
-    "last_ok_at": "2026-12-27T09:02:20+00:00",
-    "last_run_at": "2026-12-27T09:02:20+00:00",
-    "list_at": "2026-12-26T16:29:21+00:00",
-    "listed": 841,
+    "last_ok_at": "2026-12-27T17:05:34+00:00",
+    "last_run_at": "2026-12-27T17:05:34+00:00",
+    "list_at": "2026-12-27T17:00:04+00:00",
+    "listed": 848,
     "matched": 116,
     "priced": 181,
     "state": "ok",
     "status": "ok"
   },
   "serp_stays": {
-    "last_run_at": "2026-12-27T09:07:38+00:00",
+    "last_run_at": "2026-12-27T17:10:34+00:00",
     "state": "no_key",
     "status": "no credentials"
   }
